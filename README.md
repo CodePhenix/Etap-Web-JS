@@ -14,7 +14,6 @@ The site is multi-page, has a light and a dark theme.
 | Linting | [@nuxt/eslint](https://eslint.nuxt.com) |
 | Tests | [Vitest](https://vitest.dev) + [@nuxt/test-utils](https://nuxt.com/docs/getting-started/testing) + happy-dom |
 
-**Planned:** [Directus](https://directus.io) (headless CMS) on PostgreSQL, run locally with Docker Compose. The pages will call our own Nuxt API routes (`server/api/`), which will fetch data from Directus.
 
 ## Prerequisites
 
@@ -56,6 +55,8 @@ yarn dev
 ```
 
 The site runs on <http://localhost:3000>.
+
+To run the back end locally (Docker, PostgreSQL, Directus), see [docs/BACKEND-SETUP.md](docs/BACKEND-SETUP.md).
 
 ## Scripts
 
@@ -100,9 +101,24 @@ Test files are named `*.test.ts` or `*.spec.ts`.
 ## Workflow
 
 1. Create a branch from `main` (see [Branch names](#branch-names)).
-2. Commit with the [commit conventions](#commit-messages).
+2. Commit as often as you like on your branch.
 3. Before pushing, run `yarn lint` and `yarn test`.
-4. Open a pull request and ask your teammate for a review.
+4. Open a pull request with a **title that follows the [commit conventions](#commit-messages)**, and ask a teammate for a review.
+5. Merge with **Squash and merge**.
+6. Update your local `main` and delete your branch:
+   ```bash
+   git switch main
+   git pull
+   git branch -D feat/your-branch
+   ```
+
+### One commit per pull request
+
+`main` only receives **squashed** pull requests: all the commits of a pull request become **a single commit** on `main`.
+
+- **The pull request title becomes the commit message on `main`**, so the title must follow the [commit conventions](#commit-messages). The messages of the commits on your branch don't matter.
+- Nobody pushes directly to `main`: every change goes through a pull request.
+- Use `git branch -D` (capital `D`) to delete a merged branch. With `-d`, Git says the branch is not merged, because its commits were replaced by the squashed one.
 
 ### Branch names
 
@@ -116,14 +132,14 @@ chore/add-nvmrc
 
 ### Commit messages
 
-We follow [Conventional Commits](https://www.conventionalcommits.org):
+These rules apply to **pull request titles** (and to commits, as a good habit). We follow [Conventional Commits](https://www.conventionalcommits.org):
 
 ```
 type(optional scope): short description
 ```
 
 - Write in **English**, in the **imperative mood** ("add", not "added").
-- **One commit, one topic**: don't mix a new feature and a fix in the same commit.
+- **One pull request, one topic**: don't mix a new feature and a fix in the same pull request.
 
 | Type | When to use it | Example |
 |---|---|---|
@@ -134,4 +150,3 @@ type(optional scope): short description
 | `test` | Adding or updating tests | `test(faq): keep one question open at a time` |
 | `docs` | Documentation | `docs: add setup steps to README` |
 | `chore` | Setup, configuration, dependencies, tooling | `chore: initialize Nuxt 4 project` |
-
