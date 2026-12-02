@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+:root {
+  --bg: #f4f7f7;
+  --surface: #ffffff;
+  --surface-2: #e9f0f0;
+  --border: #d8e1e2;
+  --text: #0f1417;
+  --muted: #52616a;
+  --accent: #0a7c7d;
+  --btn: #0a7c7d;
+  --quote: #c4412f;
+  --soft: #dcf0f0;
+  --inv-bg: #111518;
+
+  /* spacing */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  /* radius */
+  --radius-tag-value: 6px;
+  --radius-btn-value: 8px;
+  --radius-card-value: 12px;
+  --radius-block-value: 14px;
+
+  --space-section: clamp(80px, 3.5rem + 4vw, 112px);
+  --space-card: clamp(24px, 0.5rem + 3vw, 56px);
+}
+
+@theme inline {
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-title: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+
+  --text-h1: 4.5rem;
+  --text-h1--line-height: 1;
+  --text-h1--font-weight: 800;
+
+  --text-h2: clamp(2.75rem, 4vw, 3.125rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--font-weight: 800;
+
+  --text-h3: 1.6875rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--font-weight: 700;
+
+  --text-intitule: 0.8125rem;
+  --text-intitule--line-height: 1.25rem;
+
+  --spacing-xs: var(--space-1);
+  --spacing-sm: var(--space-2);
+  --spacing-md: var(--space-3);
+  --spacing-lg: var(--space-4);
+  --spacing-xl: var(--space-6);
+  --spacing-2xl: var(--space-8);
+  --spacing-section: var(--space-section);
+  --spacing-card: var(--space-card);
+
+  --radius-tag: var(--radius-tag-value);
+  --radius-btn: var(--radius-btn-value);
+  --radius-card: var(--radius-card-value);
+  --radius-block: var(--radius-block-value);
+}
+
+@layer base {
+  h1 {
+    font-family: var(--font-title);
+  }
+  h2 {
+    font-family: var(--font-title);
+  }
+  h3 {
+    font-family: var(--font-title);
+  }
+}
+
+@utility intitule {
+  font-family: var(--font-mono);
+  font-size: var(--text-intitule);
+  line-height: var(--text-intitule--line-height);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.dark {
+  --bg: #111518;
+  --surface: #171d21;
+  --surface-2: #1d252a;
+  --border: #273036;
+  --text: #f2f5f6;
+  --muted: #a3aeb4;
+  --accent: #2ccaca;
+  --btn: #14a9a9;
+  --quote: #c4412f;
+  --soft: #123234;
+  --inv-bg: #0a0d0f;
+}
