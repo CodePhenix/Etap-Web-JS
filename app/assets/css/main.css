@@ -30,6 +30,19 @@
 
   --space-section: clamp(80px, 3.5rem + 4vw, 112px);
   --space-card: clamp(24px, 0.5rem + 3vw, 56px);
+
+  --ui-bg: var(--bg);
+  --ui-bg-muted: var(--surface-2);
+  --ui-bg-elevated: var(--surface);
+  --ui-bg-inverted: var(--inv-bg);
+
+  --ui-border: var(--border);
+
+  --ui-text: var(--text);
+  --ui-text-muted: var(--muted);
+
+  --ui-primary: var(--accent);
+  --ui-radius: 0.5rem;
 }
 
 @theme inline {
