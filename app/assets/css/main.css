@@ -3,11 +3,10 @@
 
 /*
  * MOTION TOKENS
- 
  * --t-fast (200 ms): micro-interactions (hover, focus, buttons)
  * --t-base (600 ms): content transitions (fade-ins, menus, modals)
  * --ease-standard: the single easing curve shared across the site
- 
+
  * Always use these variables; never hard-code durations. 
     To remove it use the prefers-reduced-motion rule.
  */
