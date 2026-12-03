@@ -27,3 +27,7 @@ logs
 
 # Test coverage
 coverage/
+
+# Directus local uploads
+directus/uploads/*
+!directus/uploads/.gitkeep
