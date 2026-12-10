@@ -40,6 +40,7 @@ services:
     volumes:
       - ./directus/uploads:/directus/uploads
       - ./directus/extensions:/directus/extensions
+      - ./directus/snapshot.json:/directus/snapshot.json
 
 volumes:
   db_data:
