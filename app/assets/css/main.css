@@ -32,8 +32,8 @@
   --space-card: clamp(24px, 0.5rem + 3vw, 56px);
 
   --ui-bg: var(--bg);
-  --ui-bg-muted: var(--surface-2);
-  --ui-bg-elevated: var(--surface);
+  --ui-bg-muted: var(--surface-card-darker);
+  --ui-bg-elevated: var(--surface-card);
   --ui-bg-inverted: var(--inv-bg);
 
   --ui-border: var(--border);
@@ -78,6 +78,12 @@
   --radius-btn: var(--radius-btn-value);
   --radius-card: var(--radius-card-value);
   --radius-block: var(--radius-block-value);
+
+  --color-quote: var(--quote);
+  --color-btn: var(--btn);
+  --color-card: var(--surface-card);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
 }
 
 @layer base {
