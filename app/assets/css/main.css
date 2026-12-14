@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+/*
+ * MOTION TOKENS
+ * --t-fast (200 ms): micro-interactions (hover, focus, buttons)
+ * --t-base (600 ms): content transitions (fade-ins, menus, modals)
+ * --ease-standard: the single easing curve shared across the site
+
+ * Always use these variables; never hard-code durations. 
+    To remove it use the prefers-reduced-motion rule.
+ */
+
 :root {
   --bg: #f4f7f7;
   --surface-card: #ffffff;
@@ -43,6 +53,22 @@
 
   --ui-primary: var(--accent);
   --ui-radius: 0.5rem;
+
+  /* MOTION TOKENS */
+  --t-fast: 200ms;
+  --t-base: 600ms;
+  --ease-standard: (0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @theme inline {
