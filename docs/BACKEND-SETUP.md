@@ -12,8 +12,10 @@ This guide explains **how** and above all **why** the project's local back end i
 4. [Project files](#4-project-files)
 5. [Writing the `docker-compose.yml` yourself](#5-writing-the-docker-composeyml-yourself)
 6. [First run](#6-first-run)
-7. [Everyday commands](#7-everyday-commands)
-8. [Common problems](#8-common-problems)
+7. [Apply the content schema](#7-apply-the-content-schema)
+8. [Connect Nuxt to Directus](#8-connect-nuxt-to-directus)
+9. [Everyday commands](#9-everyday-commands)
+10. [Common problems](#10-common-problems)
 
 ---
 
@@ -238,6 +240,8 @@ Declares the named volume `db_data`, created and managed by Docker.
 | `DIRECTUS_SECRET` | Token signing secret | generated with `openssl rand -hex 32` |
 | `DIRECTUS_PUBLIC_URL` | Directus address | `http://localhost:8055` |
 | `DIRECTUS_LICENSE_KEY` | License key | empty (Core plan) |
+| `NUXT_DIRECTUS_URL` | Address Nuxt uses to reach Directus | `http://localhost:8055` |
+| `NUXT_DIRECTUS_TOKEN` | Static token of the "Nuxt API" user ([section 8](#8-connect-nuxt-to-directus)) | empty until you create it |
 
 - **`.env.example`** is committed: it is the **instructions**, the list of variables to provide, with no secrets.
 - **`.env`** is **never** committed: it holds each person's real values. Nuxt's `.gitignore` already ignores it (`.env`, `.env.*`, with the `!.env.example` exception).
@@ -308,7 +312,134 @@ Each developer does the same on their side and gets **their own database**, inde
 
 ---
 
-## 7. Everyday commands
+## 7. Apply the content schema
+
+A fresh Directus is empty: no collections, no fields. The project's content model (services, projects, FAQ…) is saved in **`directus/snapshot.json`**, which is committed. The `docker-compose.yml` mounts it inside the container at `/directus/snapshot.json`.
+
+```bash
+docker compose exec directus npx directus schema apply --yes /directus/snapshot.json
+```
+
+- `docker compose exec directus` runs a command **inside** the running `directus` container.
+- `npx directus schema apply` is the Directus CLI command that creates or updates collections and fields to match the snapshot.
+- `--yes` skips the confirmation prompt.
+
+Reload the Directus app: the collections appear in the left menu, empty.
+
+**When you change the schema yourself** (new field, new collection), export it so the others can apply it:
+
+```bash
+docker compose exec directus npx directus schema snapshot --yes /directus/snapshot.json
+```
+
+Then commit `directus/snapshot.json`.
+
+> The snapshot contains the **structure only**: no content, and **no roles, policies or users**. Those are created by hand in each Directus (next section).
+
+---
+
+## 8. Connect Nuxt to Directus
+
+The browser never talks to Directus directly. Nuxt's `server/api/` routes call Directus with a **read-only token**, which stays on the server ([section 1](#1-what-we-are-building)). To get that token, Directus needs a dedicated account with limited rights.
+
+### 8.1 Directus vocabulary
+
+| Term | What it is |
+|---|---|
+| **Access policy** | A set of permissions: which collections, which actions (create, read, update, delete). |
+| **Role** | A group of users, with one or more policies attached. |
+| **User** | An account. A user gets the permissions of its role. |
+| **Static token** | A fixed key attached to a user. A program sends it to act as that user, without a password. |
+
+### 8.2 Create the "Website" policy and role
+
+In **Settings → Access Policies**, create a policy named **Website**:
+
+- **App access**: off (this account never logs into the Directus app).
+- **Admin access**: off.
+- Permissions:
+
+| Collection | Create | Read | Update | Delete |
+|---|---|---|---|---|
+| Content collections (`services`, `projects`, `technologies`, `reviews`, `faq`, `client_logos`, `team_photos`, `partners`, `adn`, `site_settings`) | | ✅ | | |
+| Junction tables (`projects_technologies`, `projects_files`) | | ✅ | | |
+| `directus_files` (system, for images) | | ✅ | | |
+| `contact_message` | ✅ | | | |
+
+`contact_message` is **Create only**: Nuxt can save a message from the contact form, but cannot read the messages, which contain personal data.
+
+Then, in **Settings → User Roles**, create a role named **Website** and attach the **Website** policy to it.
+
+### 8.3 Create the "Nuxt API" user and its token
+
+In **User Directory**, create a user:
+
+- **First name**: `Nuxt API` (no email or password needed: it never logs in).
+- **Role**: `Website`.
+
+On the user's page, in the **Token** field, generate a token, copy it, then **save the user**. The token is only valid once the user is saved.
+
+### 8.4 Give the token to Nuxt
+
+In `.env`:
+
+```bash
+NUXT_DIRECTUS_URL=http://localhost:8055
+NUXT_DIRECTUS_TOKEN=paste-the-token-here
+```
+
+How Nuxt reads them: `nuxt.config.ts` declares two **private** keys in `runtimeConfig`:
+
+```ts
+runtimeConfig: {
+  directusUrl: '',
+  directusToken: '',
+}
+```
+
+At startup, Nuxt replaces each key with the environment variable of the same name, prefixed with `NUXT_` and in upper snake case: `directusToken` ← `NUXT_DIRECTUS_TOKEN`. Keys outside `public` are only readable on the server, so the token never reaches the browser. `server/utils/directus.ts` reads them with `useRuntimeConfig()` to build the Directus client.
+
+> Never put the token in the code, in `runtimeConfig.public`, or in `.env.example`.
+
+Restart `yarn dev` after changing `.env`: it is only read at startup.
+
+### 8.5 Check
+
+**1. The token works and can read content:**
+
+```bash
+curl -H "Authorization: Bearer $(grep NUXT_DIRECTUS_TOKEN .env | cut -d= -f2)" \
+  http://localhost:8055/items/services
+```
+
+- `-H "Authorization: Bearer …"` sends the token, like Nuxt does.
+- `$(grep … | cut -d= -f2)` reads the token from `.env`, so it is not typed in the terminal history.
+
+Expected: `{"data":[...]}` (an empty list if you have no content yet).
+
+**2. The token cannot read contact messages:** run the same command on `/items/contact_message`. Expected: a `403` error.
+
+**3. Nuxt's routes answer:** with `yarn dev` running, open <http://localhost:3000/api/services>. No token is needed here: the browser calls Nuxt, and Nuxt adds the token itself.
+
+> curl tip: URLs with square brackets (Directus filters, e.g. `?filter[slug][_eq]=…`) need the `-g` option, otherwise curl reads the brackets as a range.
+
+### 8.6 Available routes
+
+| Route | Returns |
+|---|---|
+| `GET /api/services` | Services, sorted, without archived items |
+| `GET /api/projects` | Project list (card fields only) |
+| `GET /api/projects/:slug` | One project with its service, review, technologies and images; `404` if the slug does not exist |
+| `GET /api/faq?page=services\|method\|contact` | FAQ of a page |
+| `GET /api/faq?service=<slug>` | FAQ of a service; `400` if neither `page` nor `service` is given |
+| `GET /api/reviews`, `/api/client-logos`, `/api/team-photos` | The matching lists |
+| `GET /api/adn`, `/api/site-settings` | The singletons |
+
+Read routes are cached for **1 hour** on the Nuxt server (stale-while-revalidate). A change made in Directus can take up to an hour to show; locally, restart `yarn dev` to see it straight away.
+
+---
+
+## 9. Everyday commands
 
 | Command | Effect |
 |---|---|
@@ -324,7 +455,7 @@ Each developer does the same on their side and gets **their own database**, inde
 
 ---
 
-## 8. Common problems
+## 10. Common problems
 
 **`permission denied while trying to connect to the Docker daemon socket`**
 Your user is not in the `docker` group yet, or you have not logged back in since running `usermod`. Log out and back in (or reboot). Check with `groups`: `docker` must be listed.
@@ -340,3 +471,15 @@ The `.env` file is missing, misnamed, or not next to `docker-compose.yml`. Check
 
 **`.env.example` missing after a copy**
 Files starting with a dot are **hidden**. File managers do not always copy them. Use `ls -a` to see them, and `cp -r folder/. .` to copy a folder including its hidden files.
+
+**`401` / `INVALID_CREDENTIALS` when calling Directus with the token**
+The token is wrong, empty, or the user was not saved after generating it. Check `.env`, regenerate the token if needed, **save the user**, then restart `yarn dev`.
+
+**`403 FORBIDDEN` on a collection that should be readable**
+The **Website** policy has no Read permission on it, or the policy is not attached to the **Website** role. Check both in Settings.
+
+**A Nuxt route returns a `500` error**
+Look at the `yarn dev` terminal: the cause is usually an empty `NUXT_DIRECTUS_TOKEN`, Directus not running (`docker compose ps`), or a collection missing because the schema was not applied ([section 7](#7-apply-the-content-schema)).
+
+**A change in Directus does not show on the site**
+That is the 1-hour cache of the read routes. Restart `yarn dev`.
