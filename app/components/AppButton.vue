@@ -10,7 +10,7 @@ const props = withDefaults(
   }>(),
   {
     variant: "action",
-    arrow: undefined,
+    arrow: true,
   },
 );
 
@@ -45,8 +45,8 @@ const showArrow = computed(() => props.arrow ?? props.variant !== "secondary");
     :color="current.color"
     :class="[
       'h-11 justify-center gap-1.5 px-5.5 py-3 text-base font-semibold',
-      'rounded-(--radius-btn-value) cursor-pointer hover:scale-105',
-      'focus-visible:outline-2 focus-visible:outline-offset-2',
+      'rounded-(--radius-btn-value) cursor-pointer hover:scale-104',
+      'transition-(--t-fast) delay-(--ease-standard) focus-visible:outline-2 focus-visible:outline-offset-2',
       current.class,
     ]"
   >
