@@ -13,4 +13,5 @@ export async function getPartners(event: H3Event) {
   )
 }
 
-export default defineEventHandler(event => getPartners(event))
+
+export default defineCachedEventHandler(event => getPartners(event), { maxAge: 60 * 60 , swr: true})

@@ -14,4 +14,4 @@ export async function getTeamPhotos(event: H3Event) {
   )
 }
 
-export default defineEventHandler(event => getTeamPhotos(event))
+export default defineCachedEventHandler(event => getTeamPhotos(event), { maxAge: 60 * 60 , swr: true})

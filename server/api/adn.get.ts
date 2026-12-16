@@ -10,4 +10,4 @@ export async function getAdn(event: H3Event) {
   )
 }
 
-export default defineEventHandler(event => getAdn(event))
+export default defineCachedEventHandler(event => getAdn(event), { maxAge: 60 * 60 , swr: true})

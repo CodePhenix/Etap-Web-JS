@@ -36,4 +36,4 @@ export async function getFaq(event: H3Event) {
   )
 }
 
-export default defineEventHandler(event => getFaq(event))
+export default defineCachedEventHandler(event => getFaq(event), { maxAge: 60 * 60 , swr: true})

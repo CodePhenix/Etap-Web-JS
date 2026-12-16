@@ -10,4 +10,4 @@ export async function getClientLogos(event: H3Event) {
   )
 }
 
-export default defineEventHandler(event => getClientLogos(event))
+export default defineCachedEventHandler(event => getClientLogos(event), { maxAge: 60 * 60 , swr: true})

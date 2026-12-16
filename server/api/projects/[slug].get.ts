@@ -1,7 +1,7 @@
 import { readItems } from '@directus/sdk'
-import { useDirectus } from '../../utils/directus'
+import type { H3Event } from 'h3'
 
-export default defineEventHandler(async (event) => {
+export async function  getProjectDetail (event: H3Event) {
   const slug = getRouterParam(event, 'slug')
   const directus = useDirectus(event)
 
@@ -27,4 +27,7 @@ export default defineEventHandler(async (event) => {
   }
 
   return projects[0]
-})
+}
+
+
+export default defineCachedEventHandler(event => getProjectDetail(event), { maxAge: 60 * 60 , swr: true})

@@ -13,5 +13,4 @@ export async function getProjects(event: H3Event) {
     }),
   )
 }
-
-export default defineEventHandler(event => getProjects(event))
+export default defineCachedEventHandler(event => getProjects(event), { maxAge: 60 * 60 , swr: true})

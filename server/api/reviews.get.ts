@@ -13,4 +13,4 @@ export async function getReviews(event: H3Event) {
   )
 }
 
-export default defineEventHandler(event => getReviews(event))
+export default defineCachedEventHandler(event => getReviews(event), { maxAge: 60 * 60 , swr: true})

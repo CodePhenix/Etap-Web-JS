@@ -28,6 +28,9 @@ export type ExistingWebsite = 'not_yet' | 'need_remake' | 'need_change'
 
 export type ContactNeed = 'showcase_website' | 'e_commerce' | 'website_testing' | 'auto_task' | 'unknown'
 
+//TODO: To remove after defining a real contactForm in share/utils/contact.ts (Task #30)
+export type ContactForm = Omit<ContactMessage, 'id' | 'status' | 'date_created'>
+
 /* Content collections */
 
 export interface Service {

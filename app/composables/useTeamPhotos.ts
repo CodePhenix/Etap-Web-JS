@@ -1,3 +1,3 @@
 export function useTeamPhotos() {
-  return useFetch('/api/team-photos')
+  return useFetch('/api/teamPhotos')
 }

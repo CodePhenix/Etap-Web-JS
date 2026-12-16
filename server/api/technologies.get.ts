@@ -14,4 +14,4 @@ export async function getTechnologies(event: H3Event) {
   )
 }
 
-export default defineEventHandler(event => getTechnologies(event))
+export default defineCachedEventHandler(event => getTechnologies(event), { maxAge: 60 * 60 , swr: true})
