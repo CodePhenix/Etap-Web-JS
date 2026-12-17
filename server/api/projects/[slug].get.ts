@@ -1,33 +1,12 @@
-import { readItems } from '@directus/sdk'
-import type { H3Event } from 'h3'
+// server/api/projects/[slug].get.ts
+import { createError, getRouterParam } from 'h3'
+import { getProjectDetail } from '~~/server/utils/projects'
 
-export async function  getProjectDetail (event: H3Event) {
+export default defineCachedEventHandler((event) => {
   const slug = getRouterParam(event, 'slug')
-  const directus = useDirectus(event)
 
-  const projects = await directus.request(
-    readItems('projects', {
-      filter: {
-        slug: { _eq: slug },
-        archived: { _eq: false },
-      },
-      fields: [
-        '*',
-        { service: ['title', 'slug'] },
-        { review: ['quote', 'firstname', 'lastname', 'job', 'company'] },
-        { technologies: ['reason', { technologies_id: ['name'] }] },
-        { images: [{ directus_files_id: ['id', 'title'] }] },
-      ],
-      limit: 1,
-    }),
-  )
-
-  if (!projects.length) {
-    throw createError({ statusCode: 404, statusMessage: 'Project not found' })
+  if (!slug) {
+    throw createError({ statusCode: 400, statusMessage: 'Missing slug' })
   }
-
-  return projects[0]
-}
-
-
-export default defineCachedEventHandler(event => getProjectDetail(event), { maxAge: 60 * 60 , swr: true})
+  return getProjectDetail(useDirectus(event), slug)
+}, { maxAge: 60 * 60, swr: true })

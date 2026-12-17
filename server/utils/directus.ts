@@ -8,3 +8,5 @@ export function useDirectus(event: H3Event) {
     .with(staticToken(config.directusToken))
     .with(rest())
 }
+
+export type Directus = ReturnType<typeof useDirectus>
