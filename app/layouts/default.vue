@@ -60,6 +60,78 @@ const variants: {
     };
   },
 };
+
+/* --- FOOTER --- */
+
+const itemsFooter: NavigationMenuItem[] = [
+  {
+    label: "Figma Kit",
+    to: "https://go.nuxt.com/figma-ui",
+  },
+  {
+    label: "Playground",
+    to: "https://stackblitz.com/edit/nuxt-ui",
+    target: "_blank",
+  },
+  {
+    label: "Releases",
+    to: "https://github.com/nuxt/ui/releases",
+    target: "_blank",
+  },
+];
+
+const columns: FooterColumn[] = [
+  {
+    label: "Pages",
+    children: [
+      {
+        label: "Accueil",
+        to: "/",
+        active: route.path.startsWith("/"),
+      },
+      {
+        label: "Services",
+        to: "/services",
+        active: route.path.startsWith("/services"),
+      },
+      {
+        label: "Méthode",
+        to: "/methode",
+        active: route.path.startsWith("/methode"),
+      },
+      {
+        label: "Notre ADN",
+        to: "/notre-adn",
+        active: route.path.startsWith("notre-adn"),
+      },
+      {
+        label: "Réalisations",
+        to: "/realisations",
+        active: route.path.startsWith("realisations"),
+      },
+      {
+        label: "Contact",
+        to: "/contact",
+        active: route.path.startsWith("/contact"),
+      },
+    ],
+  },
+  {
+    label: "Contact",
+    children: [
+      {
+        label: "155 avenue Jean Lolive 93500 Pantin",
+      },
+      {
+        label: "06 95 95 56 76",
+      },
+      {
+        label: "contact@etapweb.fr",
+        to: "mailto:contact@etapweb.fr",
+      },
+    ],
+  },
+];
 </script>
 
 <template>
@@ -143,4 +215,40 @@ const variants: {
       />
     </template>
   </UHeader>
+
+  <slot />
+
+  <div
+    class="max-w-7xl my-0 m-auto pt-16 px-8 pb-10 flex flex-wrap gap-12 justify-center"
+  >
+    <UFooterColumns
+      :columns="columns"
+      :ui="{
+        link: 'not-data-active:hover:text-(--ui-primary)',
+      }"
+    >
+      <template #left>
+        <span class="text-2xl font-extrabold">&lt;Etap'Web/&gt;</span>
+        <p class="text-(--muted) mt-3 mx-0 mb-0 leading-[1.6] max-w-75">
+          L'agence web véritablement inclusive. Un projet CodePhenix × L'Ilot.
+        </p>
+      </template>
+    </UFooterColumns>
+  </div>
+
+  <UFooter>
+    <template #left>
+      <p class="text-muted text-sm">
+        Copyright © {{ new Date().getFullYear() }}
+      </p>
+    </template>
+
+    <div>
+      <p class="text-(--muted)">Cofinancé par l'Union européenne</p>
+    </div>
+
+    <template #right>
+      <a class="text-(--muted)" href="">Mention Legales</a>
+    </template>
+  </UFooter>
 </template>
