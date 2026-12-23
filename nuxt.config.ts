@@ -8,5 +8,9 @@ export default defineNuxtConfig({
     button: { slots: { base: 'rounded-btn' } },
     badge:  { slots: { base: 'rounded-tag' } },
     card:   { slots: { root: 'rounded-card', body: 'p-card' } }
+  },
+  runtimeConfig: {
+    directusUrl:'',
+    directusToken:'',
   }
 })
