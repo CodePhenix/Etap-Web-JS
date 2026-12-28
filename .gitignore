@@ -31,3 +31,10 @@ coverage/
 # Directus local uploads
 directus/uploads/*
 !directus/uploads/.gitkeep
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

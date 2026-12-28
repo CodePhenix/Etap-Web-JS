@@ -68,6 +68,8 @@ To run the back end locally (Docker, PostgreSQL, Directus), see [docs/BACKEND-SE
 | `yarn lint` | Checks the code with ESLint |
 | `yarn lint --fix` | Fixes what ESLint can fix automatically |
 | `yarn test` | Runs the tests in watch mode |
+| `yarn test:e2e` | Runs the end to end tests |
+| `yarn test:e2e --ui` | Runs the end to end tests with a ui window |
 | `yarn test:coverage` | Runs the tests once, with a coverage report in `coverage/` |
 
 ## Project structure
